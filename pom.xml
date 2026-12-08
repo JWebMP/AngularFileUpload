@@ -1,53 +1,68 @@
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.1.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+
     <parent>
         <groupId>com.jwebmp</groupId>
         <artifactId>parent</artifactId>
-        <version>2.0.0-SNAPSHOT</version>
+        <version>2.0.3-SNAPSHOT</version>
     </parent>
 
     <groupId>com.jwebmp.plugins</groupId>
     <artifactId>angular-file-upload</artifactId>
+    <version>2.0.3-SNAPSHOT</version>
     <packaging>jar</packaging>
-    <version>2.0.0-SNAPSHOT</version>
 
-    <name>Angular File Upload</name>
-    <description>Addon for Angular JWebMP to integrate with File Uploads</description>
+    <name>JWebMP Angular File Upload</name>
+    <description>Angular 22 file upload component for JWebMP: native file input, HttpClient upload with progress, and a Vert.x streaming upload route with size and type limits.</description>
+    <url>https://github.com/JWebMP/AngularFileUpload</url>
+
+    <issueManagement>
+        <system>Github</system>
+        <url>https://github.com/JWebMP/AngularFileUpload/issues</url>
+    </issueManagement>
+
+    <properties>
+        <ignore.moditect>true</ignore.moditect>
+        <project.scm.nameUrl>/JWebMP/AngularFileUpload</project.scm.nameUrl>
+    </properties>
 
     <dependencies>
         <dependency>
-            <groupId>com.jwebmp.core</groupId>
+            <groupId>com.jwebmp</groupId>
             <artifactId>jwebmp-core</artifactId>
         </dependency>
-
+        <dependency>
+            <groupId>com.jwebmp.plugins</groupId>
+            <artifactId>typescript-client</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.jwebmp.plugins</groupId>
             <artifactId>angular</artifactId>
         </dependency>
-
         <dependency>
             <groupId>com.jwebmp.core</groupId>
-            <artifactId>jwebmp-testlib</artifactId>
+            <artifactId>testlib</artifactId>
             <scope>test</scope>
         </dependency>
-
-
     </dependencies>
-
-    <properties>
-        <ignore.moditect>true</ignore.moditect>
-        <project.scm.nameUrl>/JWebMP/Plugins/AngularFileUpload</project.scm.nameUrl>
-    </properties>
 
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>com.guicedee</groupId>
+                <groupId>guiced.net</groupId>
                 <artifactId>standalone-bom</artifactId>
                 <type>pom</type>
                 <scope>import</scope>
-                <version>${guicedee.version}</version>
+                <version>${guiced.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>guiced.net</groupId>
+                <artifactId>fasterxml-bom</artifactId>
+                <type>pom</type>
+                <scope>import</scope>
+                <version>${guiced.version}</version>
             </dependency>
 
             <dependency>
@@ -55,17 +70,39 @@
                 <artifactId>jwebmp-bom</artifactId>
                 <type>pom</type>
                 <scope>import</scope>
-                <version>${guicedee.version}</version>
+                <version>${jwebmp.version}</version>
             </dependency>
-
         </dependencies>
     </dependencyManagement>
 
     <build>
         <plugins>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- The Vert.x test owns the Guiced context lifecycle and listener, so each class gets a fresh JVM -->
+                    <forkCount>1</forkCount>
+                    <reuseForks>false</reuseForks>
+                    <!-- Only the Vert.x test opens a listener, on an ephemeral port it sets itself -->
+                    <systemPropertyVariables>
+                        <HTTP_ENABLED>false</HTTP_ENABLED>
+                    </systemPropertyVariables>
+                    <failIfNoTests>true</failIfNoTests>
+                    <testFailureIgnore>false</testFailureIgnore>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>guiced.net.maven</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.coderplus.maven.plugins</groupId>
+                <artifactId>copy-rename-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

@@ -20,3 +20,7 @@ Thumbs.db
 flatter.pom**/*.classpath
 /.idea/
 webroot
+/flatter.pom
+/dependency-reduced-pom.xml
+/logs/
+/uploads/
